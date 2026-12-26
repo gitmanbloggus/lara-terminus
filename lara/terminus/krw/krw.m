@@ -4001,11 +4001,16 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     _bulkReadSessionStartTicks = mach_absolute_time();
 
     NSError *ackError = nil;
+    // Admission counter freeze (from Terminus-FairKey): host_statistics64
+    // only serves from the cache once the stored counter is >= the entry's
+    // rate-limit value. 0x100 is too small on 27.0.1; use a large value with
+    // both 32-bit lanes nonzero so every rate-limit state is satisfied.
+    const uint64_t kBulkFreezeCounter = 0x7000000000000001ULL;
     BOOL freezeAckLast = [self write64MaxAtAddress:ackControl
                                              value:UINT64_MAX
                                              error:&ackError];
     BOOL freezeAckCurrent = freezeAckLast &&
-        [self write64MaxAtAddress:ackControl + 8 value:0x100
+        [self write64MaxAtAddress:ackControl + 8 value:kBulkFreezeCounter
                             error:&ackError];
     NSData *ackFrozen = freezeAckCurrent ? HostStatisticsCacheCopy(
         _profile->bulkReadAckFlavor, _profile->bulkReadAckCount, 1,
@@ -4112,7 +4117,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                                           value:UINT64_MAX
                                           error:&freezeError];
     BOOL freezeCurrent = freezeLast &&
-        [self write64MaxAtAddress:control + 8 value:0x100
+        [self write64MaxAtAddress:control + 8 value:kBulkFreezeCounter
                             error:&freezeError];
     if (!freezeCurrent) {
         NSError *cleanupError = nil;
