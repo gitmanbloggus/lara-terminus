@@ -188,6 +188,10 @@ class Logger: ObservableObject {
             try? logfilehandle?.close()
             try? "".write(to: url, atomically: true, encoding: .utf8)
             logfilehandle = try? FileHandle(forWritingTo: url)
+            if let fd = logfilehandle?.fileDescriptor {
+                let flags = fcntl(fd, F_GETFL)
+                if flags >= 0 { _ = fcntl(fd, F_SETFL, flags | O_APPEND) }
+            }
         }
     }
 
@@ -308,6 +312,10 @@ class Logger: ObservableObject {
         
         logfilehandle = try? FileHandle(forWritingTo: url)
         try? logfilehandle?.seekToEnd()
+        if let fd = logfilehandle?.fileDescriptor {
+            let flags = fcntl(fd, F_GETFL)
+            if flags >= 0 { _ = fcntl(fd, F_SETFL, flags | O_APPEND) }
+        }
         
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
@@ -331,6 +339,10 @@ class Logger: ObservableObject {
         }
         logfilehandle = try? FileHandle(forWritingTo: url)
         try? logfilehandle?.seekToEnd()
+        if let fd = logfilehandle?.fileDescriptor {
+            let flags = fcntl(fd, F_GETFL)
+            if flags >= 0 { _ = fcntl(fd, F_SETFL, flags | O_APPEND) }
+        }
     }
 
     private func appendtofile(_ lines: [String]) {
@@ -339,8 +351,17 @@ class Logger: ObservableObject {
         guard !filtered.isEmpty else { return }
         let text = filtered.joined(separator: "\n") + "\n"
         if let data = text.data(using: .utf8) {
-            try? handle.write(contentsOf: data)
-            try? handle.synchronize()
+            let fd = handle.fileDescriptor
+            data.withUnsafeBytes { raw in
+                guard let base = raw.baseAddress else { return }
+                var off = 0
+                while off < raw.count {
+                    let n = Darwin.write(fd, base.advanced(by: off), raw.count - off)
+                    if n <= 0 { break }
+                    off += n
+                }
+            }
+            _ = fsync(fd)
         }
     }
 }

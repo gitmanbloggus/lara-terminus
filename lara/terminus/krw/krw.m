@@ -125,9 +125,14 @@ _Static_assert(sizeof(KRWVMStatistics64) == 0x1a0,
 static BOOL IsCanonicalKernelAddress(uint64_t address) {
     // Kernel MTE logical tags occupy bits 59:56. Normalize only that nibble
     // for the range check while retaining the original tagged address for IO.
+    // Reject the physical-aperture hole below the kernel image: handing
+    // 0xfffffe00000000xx to the frozen host_statistics cache makes the kernel
+    // memcpy() it during copyout and data-abort. The lowest valid mapping is
+    // the static kernelcache base (0xfffffe0007004000 + slide).
     uint64_t normalized = address | 0x0f00000000000000ULL;
     return (normalized & 0xffff800000000000ULL) ==
-        0xffff800000000000ULL;
+        0xffff800000000000ULL &&
+        normalized >= 0xfffffe0007000000ULL;
 }
 
 // Both 24B156 socket targets use 39 virtual-address bits. Saved process and
