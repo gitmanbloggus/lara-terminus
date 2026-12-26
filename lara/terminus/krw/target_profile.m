@@ -602,6 +602,16 @@ static const KRWTargetProfile kProfiles[] = {
 
 const KRWTargetProfile *KRWTargetProfileFind(NSString *machine,
                                              NSString *build) {
+    // LARA: iPhone 17 Pro (iPhone18,1) and iPhone 17 Pro Max (iPhone18,2)
+    // on 27.0.1 (24A446) ship the exact same kernelcache.release image
+    // (v53 / v54 / v57 all decode to sha256 349c4692...c57e3) as the
+    // iPhone 17 (iPhone18,3) profile. Reuse that offline-derived profile;
+    // runtime validation on iPhone18,1 / iPhone18,2 is still pending.
+    if ([build isEqualToString:@"24A446"] &&
+        ([machine isEqualToString:@"iPhone18,1"] ||
+         [machine isEqualToString:@"iPhone18,2"])) {
+        machine = @"iPhone18,3";
+    }
     for (size_t i = 0; i < sizeof(kProfiles) / sizeof(kProfiles[0]); ++i) {
         const KRWTargetProfile *profile = &kProfiles[i];
         if ([machine isEqualToString:@(profile->machine)] &&

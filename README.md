@@ -48,7 +48,7 @@
 | iOS 27.3+ | Not Supported |
 
 ¹ While *technically* affected by the exploit lara abuses, offsets havent been found for these versions and lara therefore doesnt support them.
-² iOS 27.x uses the Terminus ANE kernel read/write backend instead of DarkSword. It requires an exact device/build profile (A13 through A20 Pro). Profiles currently shipped: iPhone 17 (iPhone18,3) on 27.0.1 24A446, iPhone 18 Pro/Pro Max (iPhone19,2 / iPhone19,4), iPad mini (A17 Pro) and iPhone 12 series on 24B156. Unsupported device/build pairs fail cleanly at init.
+² iOS 27.x uses the Terminus ANE kernel read/write backend instead of DarkSword. It requires an exact device/build profile (A13 through A20 Pro). Profiles currently shipped: iPhone 17 / 17 Pro / 17 Pro Max (iPhone18,3 / iPhone18,1 / iPhone18,2) and iPhone 18 Pro / Pro Max (iPhone19,2 / iPhone19,4), plus 24B156 profiles for iPhone 11, iPhone 11 Pro, iPhone SE (2nd generation) and iPad mini (A17 Pro). The iPhone18,x profiles are offline-derived and not yet validated on hardware. Unsupported device/build pairs fail cleanly at init.
 
 Important Notes:
 - This tool does **not** work on M5 or A19 (Pro) devices regardless of iOS version because of MIE.
