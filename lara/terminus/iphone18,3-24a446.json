@@ -8,8 +8,8 @@
     "host_vm_info64_data_base": "0xfffffe000b815030",
     "host_vm_info64_size": "0x1a0",
     "image_size": "0x49b8000",
-    "scratch_base": "0xfffffe000b70d000",
-    "scratch_size": "0x3000",
+    "scratch_base": "0xfffffe000b8593b0",
+    "scratch_size": "0x2c50",
     "static_kernel_base": "0xfffffe000700c000",
     "text_exec_base": "0xfffffe000ab44000",
     "text_exec_probe_size": "0x100000",
@@ -48,7 +48,7 @@
       237,
       238
     ],
-    "scratch_derivation": "final page-aligned 0x3000 bytes of the __KLDDATA zero-fill tail; __KLDDATA content ends at 0xfffffe000b70c559 and the segment ends at 0xfffffe000b710000 (__DATA start). Kernel __DATA linker padding is only 0x2c50 bytes, and the prelink tail before __LINKINFO is occupied by kext __DATA segments.",
+    "scratch_derivation": "LARA hardware fix: kernel __DATA linker padding after __bss (__bss ends 0xfffffe000b8593b0, __DATA segment ends 0xfffffe000b85c000, size 0x2c50). The upstream __KLDDATA zero-fill tail (0xfffffe000b70d000) is not writable at runtime: first write64_max faults in kernel physical aperture at scratch+0x40.",
     "trace_counter_offset": "0x1ca28",
     "trace_ring_offset": "0x4a28",
     "write_max_saved_register": "x24",
@@ -67,7 +67,8 @@
     ],
     "zero_template": "zero_h18_10_template",
     "zero_template_derivation": "zero_h18_template.hwx with the HWX cpu subtype word at offset 8 retargeted from h18g (11) to h18 (10); graph bytes unchanged",
-    "zero_template_sha256": "e0c9b394a0b0153e317e539d0d823e4af85eb539035c92b5423e1718fca63e9c"
+    "zero_template_sha256": "e0c9b394a0b0153e317e539d0d823e4af85eb539035c92b5423e1718fca63e9c",
+    "scratch_note": "ExactRelayRestore removed; writes use composed zero+max route needing only 0x2850 bytes."
   },
   "kernel_sha256": "349c4692a6a85df0d396681f28d2d48dc04b95c6d60df0f94d84501e3d0c57e3",
   "machine": "iPhone18,3",

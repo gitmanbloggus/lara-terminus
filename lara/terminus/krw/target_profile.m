@@ -527,21 +527,27 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroMapCount = 1,
     },
     {
-        // iPhone 17 (iPhone18,3) on 27.0.1. Every kernel address below comes
-        // from the exact 24A446 kernelcache
-        // (sha256 349c4692a6a85df0d396681f28d2d48dc04b95c6d60df0f94d84501e3d0c57e3).
-        // Kernel __DATA leaves only 0x2c50 bytes of linker padding, so the
-        // scratch window is the final page-aligned 0x3000 bytes of the
-        // __KLDDATA zero-fill tail, immediately before __DATA at
-        // 0xfffffe000b710000. Offline-derived from this build's
-        // AppleH16ANEInterface; runtime validation on iPhone18,3 is pending.
+        // iPhone 17 / 17 Pro / 17 Pro Max (iPhone18,3 / iPhone18,1 /
+        // iPhone18,2) on 27.0.1. Every kernel address below comes from the
+        // exact 24A446 kernelcache
+        // (sha256 349c4692a6a85df0d396681f28d2d48dc04b95c6d60df0f94d84501e3d0c57e3;
+        // all three machines ship the identical decoded image).
+        //
+        // LARA profile fix: the upstream offline derivation used the
+        // __KLDDATA zero-fill tail as scratch, which is not writable at
+        // runtime (first write64_max faults in kernel physical aperture at
+        // scratch+0x40). Instead use the 0x2c50-byte kernel __DATA linker
+        // padding after __bss (ends 0xfffffe000b8593b0, segment ends
+        // 0xfffffe000b85c000), the same kind of region validated for the A13
+        // 24B156 profiles. That is below Terminus's default 0x3000 minimum,
+        // so ExactRelayRestore is dropped; writes use the composed
+        // zero+max route, which only needs offsets up to 0x2850.
         .identifier = "iphone18,3-24A446",
         .machine = "iPhone18,3",
         .build = "24A446",
         .capabilities = KRWCapabilityBootKCRead |
             KRWCapabilityBootKCWrite |
             KRWCapabilityUnalignedBufferIO |
-            KRWCapabilityExactRelayRestore |
             KRWCapabilityTransientZeroWrite |
             KRWCapabilityArbitraryMappedRead |
             KRWCapabilityArbitraryMappedWrite |
@@ -553,8 +559,8 @@ static const KRWTargetProfile kProfiles[] = {
         .imageSize = 0x49b8000ULL,
         .traceRingBase = 0xfffffe000b980ee0ULL,
         .traceRingCounter = 0xfffffe000b998ee0ULL,
-        .scratchBase = 0xfffffe000b70d000ULL,
-        .scratchSize = 0x3000ULL,
+        .scratchBase = 0xfffffe000b8593b0ULL,
+        .scratchSize = 0x2c50ULL,
         .textExecBase = 0xfffffe000ab44000ULL,
         .textExecProbeSize = 0x100000ULL,
         .hostVMInfo64ControlBase = 0xfffffe000b714128ULL,

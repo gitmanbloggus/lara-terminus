@@ -1491,11 +1491,20 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     uint64_t scratch = 0;
     uint64_t ringRuntime = 0;
     uint64_t staticScratchEnd = 0;
+    // Profiles that write through the composed zero+max route never touch
+    // the exact-write scratch tail, so they only need through the proof
+    // window (kKernelDataProofOffset + kKernelDataProofSpan = 0x2850). This
+    // lets iPhone18,x use the kernel __DATA linker padding, which is 0x2c50
+    // bytes on that build instead of the default 0x3000 minimum.
+    const uint64_t minimumScratch =
+        UsesComposedExactWrite(_profile) ?
+            kKernelDataProofOffset + kKernelDataProofSpan : 0x3000ULL;
     if (__builtin_add_overflow(_profile->traceRingBase, slide, &ringRuntime) ||
         __builtin_add_overflow(_profile->scratchBase, slide, &scratch) ||
         __builtin_add_overflow(_profile->scratchBase, _profile->scratchSize,
                                &staticScratchEnd) ||
-        !IsCanonicalKernelAddress(scratch) || _profile->scratchSize < 0x3000) {
+        !IsCanonicalKernelAddress(scratch) ||
+        _profile->scratchSize < minimumScratch) {
         return [self fail:@"scratch address overflow" code:14 error:error];
     }
     uint64_t staticTop = _profile->staticKernelBase + imageSize;
