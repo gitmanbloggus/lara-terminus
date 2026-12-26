@@ -140,6 +140,9 @@ final class laramgr: ObservableObject {
                 if success {
                     self.dsready = true
                     self.dsfailed = false
+                    if !self.hasOffsets && offsets_ready() {
+                        self.hasOffsets = true
+                    }
                     self.kernbase = ds_get_kernel_base()
                     self.kernslide = ds_get_kernel_slide()
                     self.logmsg("\n(ds) exploit success!")

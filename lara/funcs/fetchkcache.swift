@@ -18,6 +18,13 @@ func larakcpath() -> String? {
 }
 
 func fetchkcache() -> Bool {
+    // Terminus already downloads the exact-build kernelcache through its ANE
+    // backend, so resolve XPF offsets from that image instead of extracting
+    // the system kernelcache through the VFS primitive.
+    if ds_is_terminus_active() {
+        return dlkcache()
+    }
+
     guard ds_is_ready(),
           ds_get_our_proc() != 0,
           ds_get_our_task() != 0,
