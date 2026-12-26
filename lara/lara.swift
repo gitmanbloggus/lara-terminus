@@ -24,6 +24,7 @@ struct lara: App {
     @AppStorage("keepAlive") private var keepalive: Bool = false
     @AppStorage("showFMInTabs") private var showfmintabs: Bool = true
     @AppStorage("logsdisplaymode") private var logsdisplaymode: logsdisplaymode = .toolbar
+    @AppStorage("kernelBackend") private var selectedKernelBackend: kernelbackend = .auto
     @State private var selectedtab: taboptions = .applying
     
     init() {
@@ -96,6 +97,7 @@ struct lara: App {
                 IconThemeFixupView()
             }
             .onAppear {
+                ds_set_kernel_backend(Int32(selectedKernelBackend.rawValue))
                 if !isunsupported() {
                     init_offsets()
                     offsets_init()
@@ -104,7 +106,7 @@ struct lara: App {
                     // thanks
                     mgr.hasOffsets = emergencyfixfunctiontobereplacedlateronquestionmark()
                 } else {
-                    Alertinator.shared.alert(title: "This device is not supported!", body: "We apologize, but this device is currently not supported by Lara. Possible reasons: \n- You are on an unsupported iOS version (Supported: iOS 16.0 - iOS 18.7.1, iOS 26.0 - iOS 26.0.1) \n- Your device has MIE (A19+ or M5+) \n- A debugger is attached.", actionLabel: "Exit App", action: { exitinator() })
+                    Alertinator.shared.alert(title: "This device is not supported!", body: "We apologize, but this device is currently not supported by Lara. Possible reasons: \n- You are on an unsupported iOS version (Supported: iOS 16.0 - iOS 18.7.1, iOS 26.0 - iOS 26.0.1, iOS 27.0 - iOS 27.2.1) \n- Your device has MIE (A19+ or M5+ on iOS 26 and earlier) \n- Your exact device/build has no Terminus ANE profile \n- A debugger is attached.", actionLabel: "Exit App", action: { exitinator() })
                 }
             }
             .onChange(of: scenephase, perform: handleScenePhase)

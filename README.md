@@ -44,8 +44,11 @@
 | iOS 18.7.2+ | Not Supported |
 | iOS 26.0 - iOS 26.0.1 | Supported |
 | iOS 26.1+ | Not Supported |
+| iOS 27.0 - iOS 27.2.1 | Supported (Terminus ANE backend) ² |
+| iOS 27.3+ | Not Supported |
 
 ¹ While *technically* affected by the exploit lara abuses, offsets havent been found for these versions and lara therefore doesnt support them.
+² iOS 27.x uses the Terminus ANE kernel read/write backend instead of DarkSword. It requires an exact device/build profile (A13 through A20 Pro). Profiles currently shipped: iPhone 17 (iPhone18,3) on 27.0.1 24A446, iPhone 18 Pro/Pro Max (iPhone19,2 / iPhone19,4), iPad mini (A17 Pro) and iPhone 12 series on 24B156. Unsupported device/build pairs fail cleanly at init.
 
 Important Notes:
 - This tool does **not** work on M5 or A19 (Pro) devices regardless of iOS version because of MIE.
@@ -133,7 +136,9 @@ Important Notes:
 - opa334 for the kernel exploit poc, ChOma and XPF
 - AppInstaller iOS for help with offsets
 - AlfieCG for libgrabkernel2
-- 0xjohnny for the OTA Update blocker implementation 
+- 0xjohnny for the OTA Update blocker implementation and the Terminus ANE kernel read/write backend
+- ecc521 for the freed-page KASLR slide resolver used by Terminus
+- forcequit for the Terminus RemoteCall work and layout records
 - Everyone who contributed! (Visible <a href="https://github.com/rooootdev/lara/graphs/contributors">Here</a>)
 
 <br> 

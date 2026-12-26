@@ -15,6 +15,20 @@ enum method: String, CaseIterable {
     case hybrid = "Hybrid"
 }
 
+enum kernelbackend: Int, CaseIterable {
+    case auto = 0
+    case darksword = 1
+    case terminus = 2
+
+    var title: String {
+        switch self {
+        case .auto: return "Auto"
+        case .darksword: return "DarkSword"
+        case .terminus: return "Terminus"
+        }
+    }
+}
+
 enum fmAppsDisplayMode: String, CaseIterable {
     case UUID = "UUID"
     case bundleID = "Bundle ID"
@@ -34,6 +48,7 @@ struct SettingsView: View {
     @AppStorage("keepAlive") private var keepAlive: Bool = false
     @AppStorage("stashKRW") private var stashKRW: Bool = false
     @AppStorage("keepSpringBoardRemoteCallAliveIOS16") private var keepSpringBoardRemoteCallAliveIOS16: Bool = false
+    @AppStorage("kernelBackend") private var selectedKernelBackend: kernelbackend = .auto
     
     @State private var dlingkcache: Bool = false
     @State private var showkcacheimport: Bool = false
@@ -58,15 +73,29 @@ struct SettingsView: View {
                     NavigationLink("Credits", destination: CreditsView())
                 }
                 
-                Section(header: HeaderLabel(text: "Exploit", icon: "ant")) {
+                Section {
                     Picker("", selection: $selectedMethod) {
                         ForEach(method.allCases, id: \.self) { method in
                             Text(method.rawValue).tag(method)
                         }
                     }
                     .pickerStyle(.segmented)
+
+                    Picker("Kernel Backend", selection: $selectedKernelBackend) {
+                        ForEach(kernelbackend.allCases, id: \.self) { backend in
+                            Text(backend.title).tag(backend)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: selectedKernelBackend) { backend in
+                        ds_set_kernel_backend(Int32(backend.rawValue))
+                    }
                     
                     NavigationLink("Modify Offsets", destination: OffsetManagementView())
+                } header: {
+                    HeaderLabel(text: "Exploit", icon: "ant")
+                } footer: {
+                    Text("Auto uses DarkSword on iOS 16 - 26.0.x and Terminus on iOS 27.0 - 27.2.1. Terminus requires an exact device/build ANE profile. Changing the backend requires restarting the app before running the exploit.")
                 }
                 
                 // kernelcache
@@ -249,7 +278,12 @@ struct SettingsView: View {
                                 Text("Stash KRW to launchd now")
                             }
                         }
-                        .disabled(!mgr.dsready || mgr.rcrunning || stashingKRWNow)
+                        .disabled(!mgr.dsready || mgr.rcrunning || stashingKRWNow || ds_is_terminus_active())
+                        if ds_is_terminus_active() {
+                            Text("Stashing KRW to launchd is only available with the DarkSword backend.")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
                     }
                     Toggle("Allow >10 dock icons", isOn: $rcDockUnlimited)
                 }

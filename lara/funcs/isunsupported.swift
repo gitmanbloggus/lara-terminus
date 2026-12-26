@@ -36,8 +36,14 @@ func isunsupported() -> Bool {
         return true
     }
     
-    if v.majorVersion > 26 {
+    if v.majorVersion > 27 {
         return true
+    }
+    
+    if v.majorVersion == 27 {
+        // iOS 27.0 - 27.2.1 is supported through the Terminus ANE backend.
+        if v.minorVersion > 2 { return true }
+        if v.minorVersion == 2 && v.patchVersion > 1 { return true }
     }
     
     if v.majorVersion == 26 {
@@ -45,7 +51,9 @@ func isunsupported() -> Bool {
         if v.minorVersion == 0 && v.patchVersion > 1 { return true }
     }
     
-    if hasmie() {
+    // DarkSword cannot run on A19+ devices because of MIE. Terminus targets
+    // iOS 27 and works on A13 through A20 Pro, including those devices.
+    if hasmie() && v.majorVersion < 27 {
         return true
     }
     

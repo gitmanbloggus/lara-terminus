@@ -143,6 +143,10 @@ final class laramgr: ObservableObject {
                     self.kernbase = ds_get_kernel_base()
                     self.kernslide = ds_get_kernel_slide()
                     self.logmsg("\n(ds) exploit success!")
+                    if ds_is_terminus_active() {
+                        self.logmsg("(terminus) ANE kernel memory backend active")
+                        globallogger.log("(terminus) ANE kernel memory backend active")
+                    }
                     self.logmsg(String(format: "(ds) kernel_base:  0x%llx", self.kernbase))
                     self.logmsg(String(format: "(ds) kernel_slide: 0x%llx\n", self.kernslide))
                     globallogger.log("(ds) exploit success!")
@@ -777,6 +781,12 @@ final class laramgr: ObservableObject {
 
     func stashKRWToLaunchd(completion: ((Bool) -> Void)? = nil) {
         guard dsready, !rcrunning else {
+            completion?(false)
+            return
+        }
+        if ds_is_terminus_active() {
+            rcLastError = "Stashing KRW to launchd is a DarkSword socket feature and is not available with the Terminus backend."
+            logmsg("(persist) \(rcLastError ?? "")")
             completion?(false)
             return
         }
